@@ -1,0 +1,23 @@
+{
+  "name": "timely-backend",
+  "private": true,
+  "version": "0.4.0",
+  "type": "module",
+  "description": "Timely — Express REST API (Лаб 4: санах ойн өгөгдөл; MongoDB нь Лаб 5)",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "start:grader": "node src/server.js",
+    "test": "vitest",
+    "test:ci": "vitest run"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "supertest": "^7.1.4",
+    "vitest": "^3.2.7"
+  }
+}
