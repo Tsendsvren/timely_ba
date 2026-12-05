@@ -3,8 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../App.jsx';
-import { AppProvider } from '../store/AppContext.jsx';
-import { seed } from '../mocks/data.js';
+import { AppProvider } from './memoryStore.jsx';
+import { seed } from './fixtures/data.js';
 
 function renderGrades() {
   return render(

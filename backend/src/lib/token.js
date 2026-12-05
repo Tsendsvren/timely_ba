@@ -1,6 +1,5 @@
 import jwt from 'jsonwebtoken';
+import { jwtSecret } from '../config.js';
 
-const secret = () => process.env.JWT_SECRET || 'dev-secret-change-me';
-
-export const signToken = (user) => jwt.sign({ sub: user.id, role: user.role }, secret(), { expiresIn: '7d' });
-export const verifyToken = (token) => jwt.verify(token, secret());
+export const signToken = (user) => jwt.sign({ sub: String(user.id), role: user.role }, jwtSecret(), { expiresIn: '7d' });
+export const verifyToken = (token) => jwt.verify(token, jwtSecret(), { algorithms: ['HS256'] });

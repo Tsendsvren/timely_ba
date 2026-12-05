@@ -4,6 +4,7 @@ import { useApp } from '../store/AppContext.jsx';
 import { PageHeader, EmptyState, Field, Input, ErrorBanner } from '../components/ui.jsx';
 import Avatar from '../components/Avatar.jsx';
 import { validateProfile } from '../lib/validate.js';
+import { settle } from '../lib/settle.js';
 
 export default function Profile() {
   const { user, profile, data, actions } = useApp();
@@ -20,9 +21,10 @@ export default function Profile() {
     const er = validateProfile(v);
     setErr(er); setServerErr(''); setMsg('');
     if (Object.keys(er).length) return;
-    const r = actions.updateProfile(v);
-    if (r.error) { r.field ? setErr({ [r.field]: r.error }) : setServerErr(r.error); return; }
-    setMsg('Хадгалагдлаа');
+    settle(actions.updateProfile(v), (r) => {
+      if (r.error) { r.field ? setErr({ [r.field]: r.error }) : setServerErr(r.error); return; }
+      setMsg('Хадгалагдлаа');
+    });
   };
 
   return (

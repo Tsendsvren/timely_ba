@@ -159,7 +159,7 @@ export default function Authenticate() {
     if (Object.keys(er).length) return;
     setBusy(true);
     await new Promise((res) => setTimeout(res, 120));
-    const res = mode === 'login' ? actions.login(v.email, v.password) : actions.signup(v);
+    const res = await (mode === 'login' ? actions.login(v.email, v.password) : actions.signup(v));
     setBusy(false);
     if (res.error) {
       if (res.field) setErr({ [res.field]: res.error });

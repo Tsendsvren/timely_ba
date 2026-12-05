@@ -2,7 +2,11 @@ import { describe, it, expect } from 'vitest';
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
 import app from '../src/app.js';
-import { countUsers, findUserByEmail } from '../src/store/users.js';
+import { User } from '../src/models/User.js';
+
+const SEEDED = 3; // setup.js-ийн тогтмол хэрэглэгчид
+const countUsers = async () => (await User.countDocuments()) - SEEDED;
+const findUserByEmail = (email) => User.findOne({ email }).select('+passwordHash');
 
 const valid = { name: 'Болормаа', email: 'Bolormaa@must.edu.mn', password: 'Secret123' };
 const signup = (body = valid) => request(app).post('/api/auth/signup').send(body);
@@ -12,14 +16,14 @@ describe('L4-AUTH — POST /api/auth/signup', () => {
   it('201: token + нийтийн user, passwordHash буцаахгүй', async () => {
     const res = await signup();
     expect(res.status).toBe(201);
-    expect(res.body.user).toEqual({ id: 'U01', name: 'Болормаа', email: 'bolormaa@must.edu.mn', role: 'member', points: 0 });
+    expect(res.body.user).toEqual({ id: expect.stringMatching(/^[a-f\d]{24}$/), name: 'Болормаа', email: 'bolormaa@must.edu.mn', role: 'member', points: 0 });
     expect(JSON.stringify(res.body)).not.toMatch(/passwordHash|Secret123/);
-    expect(jwt.verify(res.body.token, 'test-secret')).toMatchObject({ sub: 'U01', role: 'member' });
+    expect(jwt.verify(res.body.token, 'test-secret')).toMatchObject({ sub: res.body.user.id, role: 'member' });
   });
 
   it('нууц үг plain биш, bcrypt hash-ээр хадгалагдана', async () => {
     await signup();
-    const stored = findUserByEmail('bolormaa@must.edu.mn');
+    const stored = await findUserByEmail('bolormaa@must.edu.mn');
     expect(stored.passwordHash).not.toBe('Secret123');
     expect(stored.passwordHash).toMatch(/^\$2[aby]\$/);
   });
@@ -29,7 +33,7 @@ describe('L4-AUTH — POST /api/auth/signup', () => {
     const res = await signup({ ...valid, email: 'BOLORMAA@must.edu.mn', name: 'Өөр хүн' });
     expect(res.status).toBe(409);
     expect(res.body).toEqual({ message: 'Энэ имэйл бүртгэлтэй байна', field: 'email' });
-    expect(countUsers()).toBe(1);
+    expect(await countUsers()).toBe(1);
   });
 
   it.each([
@@ -45,13 +49,13 @@ describe('L4-AUTH — POST /api/auth/signup', () => {
     expect(res.status).toBe(422);
     expect(res.body.field).toBe(field);
     expect(res.body.message).toEqual(expect.any(String));
-    expect(countUsers()).toBe(0); // өгөгдөл нэмэгдээгүй
+    expect(await countUsers()).toBe(0); // өгөгдөл нэмэгдээгүй
   });
 
   it('422: бие огт байхгүй', async () => {
     const res = await request(app).post('/api/auth/signup');
     expect(res.status).toBe(422);
-    expect(countUsers()).toBe(0);
+    expect(await countUsers()).toBe(0);
   });
 });
 
@@ -60,7 +64,7 @@ describe('L4-AUTH — POST /api/auth/login', () => {
     await signup();
     const res = await login({ email: 'BOLORMAA@must.edu.mn', password: 'Secret123' });
     expect(res.status).toBe(200);
-    expect(res.body.user).toMatchObject({ id: 'U01', email: 'bolormaa@must.edu.mn' });
+    expect(res.body.user).toMatchObject({ email: 'bolormaa@must.edu.mn' });
     expect(res.body.token).toEqual(expect.any(String));
     expect(JSON.stringify(res.body)).not.toMatch(/passwordHash/);
   });

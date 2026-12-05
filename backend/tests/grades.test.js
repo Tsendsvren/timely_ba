@@ -1,9 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import request from 'supertest';
 import app from '../src/app.js';
+import { MISSING, auth } from './helpers.js';
 
-const userOne = { 'x-user-id': 'U01' };
-const userTwo = { 'x-user-id': 'U02' };
+const userOne = auth('U01');
+const userTwo = auth('U02');
 
 const validGrade = {
   courseName: 'Өгөгдлийн сан',
@@ -18,7 +19,7 @@ const validGrade = {
 };
 
 describe('L4-GRADE-LIST — GET /api/grades', () => {
-  it('requires an x-user-id header', async () => {
+  it('requires a bearer token', async () => {
     const response = await request(app).get('/api/grades');
 
     expect(response.status).toBe(401);
@@ -74,14 +75,14 @@ describe('GET /api/grades/:id', () => {
     });
 
     const missingResponse = await request(app)
-      .get('/api/grades/G999')
+      .get(`/api/grades/${MISSING}`)
       .set(userOne);
     expect(missingResponse.status).toBe(404);
     expect(missingResponse.body).toEqual({ message: 'Олдсонгүй' });
   });
 
-  it('requires an x-user-id header', async () => {
-    const response = await request(app).get('/api/grades/G001');
+  it('requires a bearer token', async () => {
+    const response = await request(app).get(`/api/grades/${MISSING}`);
 
     expect(response.status).toBe(401);
     expect(response.body).toEqual({ message: 'Нэвтрээгүй байна' });
@@ -97,7 +98,7 @@ describe('L4-GRADE-CREATE — POST /api/grades', () => {
 
     expect(response.status).toBe(201);
     expect(response.body.grade).toMatchObject({
-      id: 'G001',
+      id: expect.any(String),
       courseName: 'Өгөгдлийн сан',
       credits: 3,
       gradeBreakdown: validGrade.gradeBreakdown,

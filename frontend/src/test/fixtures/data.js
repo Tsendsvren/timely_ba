@@ -1,4 +1,4 @@
-import { addDays, TODAY } from '../lib/dates.js';
+import { addDays, TODAY } from '../../lib/dates.js';
 
 const Y = addDays(TODAY, -1);
 const T1 = addDays(TODAY, 1);

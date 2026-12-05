@@ -1,27 +1,41 @@
+// L4-SHOP-LIST, TML-SHOP (M05)
 import { Router } from 'express';
-import { requireUser } from '../lib/identity.js';
-import { validationError } from '../lib/errors.js';
-import { isItemOwnedByUser, listActiveShopItems } from '../store/shopItems.js';
+import { requireAuth } from '../middleware/auth.js';
+import { conflict, notFound, validationError } from '../lib/errors.js';
+import { isId } from '../lib/owned.js';
+import { ITEM_TYPES, ShopItem, serializeItem } from '../models/ShopItem.js';
+import { User } from '../models/User.js';
+import { today } from '../services/dates.js';
 
 export const path = '/api/shop';
 const router = Router();
-const ITEM_TYPES = new Set(['clothes', 'color', 'accessory']);
+router.use(requireAuth);
 
-router.get('/items', requireUser, (req, res) => {
-  const type = req.query.type;
-  if (type !== undefined && (typeof type !== 'string' || !ITEM_TYPES.has(type))) {
-    throw validationError('type', 'Барааны төрөл буруу байна');
+router.get('/items', async (req, res) => {
+  const { type } = req.query;
+  if (type !== undefined && !ITEM_TYPES.includes(type)) throw validationError('type', 'Барааны төрөл буруу байна');
+  const items = await ShopItem.find({ isActive: true, ...(type ? { type } : {}) }).sort({ createdAt: 1, _id: 1 });
+  res.status(200).json({ items: items.map((i) => serializeItem(i, req.user)) });
+});
+
+router.post('/items/:id/buy', async (req, res) => {
+  const item = isId(req.params.id) ? await ShopItem.findOne({ _id: req.params.id, isActive: true }) : null;
+  if (!item) throw notFound();
+  // Нэг атом шинэчлэлт: оноо хүрэлцэх ба аваагүй үед л хасаж нэмнэ
+  const user = await User.findOneAndUpdate(
+    { _id: req.userId, points: { $gte: item.pricePoints }, ownedItems: { $ne: item._id } },
+    {
+      $inc: { points: -item.pricePoints },
+      $addToSet: { ownedItems: item._id },
+      $push: { spendLog: { date: today(), amount: item.pricePoints, reason: `Дэлгүүрээс авсан: ${item.name}`, key: `purchase:${item.id}`, sourceId: item.id } },
+    },
+    { returnDocument: 'after' },
+  );
+  if (!user) {
+    if (await User.exists({ _id: req.userId, ownedItems: item._id })) throw conflict('Энэ зүйлийг аль хэдийн авсан байна');
+    throw validationError('points', 'Оноо хүрэхгүй байна');
   }
-
-  const items = listActiveShopItems(type).map((item) => ({
-    id: item.id,
-    name: item.name,
-    type: item.type,
-    pricePoints: item.pricePoints,
-    imageUrl: item.imageUrl,
-    owned: isItemOwnedByUser(req.userId, item.id),
-  }));
-  res.status(200).json({ items });
+  res.status(200).json({ points: user.points, ownedItems: user.ownedItems.map(String) });
 });
 
 export default router;

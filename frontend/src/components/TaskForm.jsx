@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { validateTask } from '../lib/validate.js';
 import { useApp } from '../store/AppContext.jsx';
 import '../styles/m03.css';
+import { settle } from '../lib/settle.js';
 
 const KINDS = [['lab', 'Лаб'], ['quiz', 'Сорил'], ['assignment', 'Бие даалт']];
 const PRIORITIES = [['high', 'Өндөр'], ['med', 'Дунд'], ['low', 'Бага']];
@@ -31,11 +32,12 @@ export default function TaskForm({ initial, submitLabel = 'Хадгалах', to
     const errs = validateTask(v, { today, allowPast });
     setErrors(errs);
     if (Object.keys(errs).length) return;
-    const res = onSubmit(v);
-    if (res?.error) {
-      if (res.field) setErrors({ [res.field]: res.error });
-      else setFormError(res.error);
-    }
+    settle(onSubmit(v), (res) => {
+      if (res?.error) {
+        if (res.field) setErrors({ [res.field]: res.error });
+        else setFormError(res.error);
+      }
+    });
   };
 
   const err = (k) => errors[k] && <p role="alert" className="error">{errors[k]}</p>;

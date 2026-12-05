@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useApp } from '../store/AppContext.jsx';
 import { PageHeader, EmptyState, ErrorBanner } from '../components/ui.jsx';
 import Avatar from '../components/Avatar.jsx';
+import { settle } from '../lib/settle.js';
 
 const TABS = [['all', 'Бүгд'], ['clothes', 'Хувцас'], ['color', 'Өнгө'], ['accessory', 'Хэрэгсэл']];
 
@@ -24,9 +25,10 @@ export default function Shop() {
   const cost = selected && !profile.owned.includes(selected.id) ? selected.pricePoints : 0;
 
   const buy = (id) => {
-    const r = actions.buyItem(id);
-    setError(r.error || '');
-    setOk(r.ok ? 'Амжилттай худалдаж авлаа' : '');
+    settle(actions.buyItem(id), (r) => {
+      setError(r.error || '');
+      setOk(r.ok ? 'Амжилттай худалдаж авлаа' : '');
+    });
   };
 
   return (

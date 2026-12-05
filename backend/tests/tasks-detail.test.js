@@ -1,13 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import request from 'supertest';
 import app from '../src/app.js';
+import { MISSING, auth } from './helpers.js';
 
 const deadline = () => new Date(Date.now() + 3 * 86400000).toISOString();
 
 const createTask = async (user, title = 'Алгоритмын сорил') => {
   const res = await request(app)
     .post('/api/tasks')
-    .set('x-user-id', user)
+    .set(auth(user))
     .send({ title, kind: 'quiz', deadline: deadline(), priority: 'med', estimatedMinutes: 60 });
   expect(res.status).toBe(201);
   return res.body.task;
@@ -15,7 +16,7 @@ const createTask = async (user, title = 'Алгоритмын сорил') => {
 
 const get = (id, user) => {
   const r = request(app).get(`/api/tasks/${id}`);
-  if (user) r.set('x-user-id', user);
+  if (user) r.set(auth(user));
   return r;
 };
 
@@ -43,7 +44,7 @@ describe('L4-TASK-DETAIL — GET /api/tasks/:id', () => {
   });
 
   it('байхгүй id үед 404', async () => {
-    const res = await get('T999', 'U01');
+    const res = await get(MISSING, 'U01');
     expect(res.status).toBe(404);
     expect(res.body.message).toBeDefined();
   });
@@ -56,14 +57,14 @@ describe('L4-TASK-DETAIL — GET /api/tasks/:id', () => {
     expect(res.body.task).toBeUndefined(); // өгөгдөл алдагдахгүй
   });
 
-  it('x-user-id header байхгүй үед 401', async () => {
+  it('token байхгүй үед 401', async () => {
     const task = await createTask('U01');
     const res = await get(task.id, null);
     expect(res.status).toBe(401);
   });
 
-  it('header байхгүй үед байхгүй id-д ч 404 биш 401 өгнө', async () => {
-    const res = await get('T999', null);
+  it('token байхгүй үед байхгүй id-д ч 404 биш 401 өгнө', async () => {
+    const res = await get(MISSING, null);
     expect(res.status).toBe(401);
   });
 });

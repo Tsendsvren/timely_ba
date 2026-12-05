@@ -1,7 +1,7 @@
 // M02 (B242270134) — TML-PLAN-S3: давхцсан цагт Study block үүсгэх validation
 import { describe, it, expect } from 'vitest';
 import { render, act } from '@testing-library/react';
-import { AppProvider, useApp } from '../store/AppContext.jsx';
+import { AppProvider, useApp } from './memoryStore.jsx';
 import { TODAY } from '../lib/dates.js';
 
 // AppContext-ийн утгыг тестэд авах туслах компонент

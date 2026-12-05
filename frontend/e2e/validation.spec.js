@@ -10,9 +10,7 @@ test('@validation Хоосон гарчигтай даалгавар хадга�
   await expect(page.getByText('Гарчиг заавал оруулна уу')).toBeVisible();
   await expect(page.getByTestId('page-task-new')).toBeVisible(); // шилжээгүй
 
-  await page.goto('/planner');
-  await page.getByTestId('task-search').fill('   ');
-  expect(api).toEqual([]);
+  expect(api.filter((c) => c.startsWith('POST /api/tasks'))).toEqual([]); // буруу утга сервер рүү илгээгдэхгүй
 });
 
 test('@validation Буруу имэйл/богино нууц үгтэй бүртгэл амжилтгүй', async ({ page }) => {

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { screen, within, fireEvent, render, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../App.jsx';
-import { AppProvider, useApp } from '../store/AppContext.jsx';
+import { AppProvider, useApp } from './memoryStore.jsx';
 import userEvent from '@testing-library/user-event';
 import { renderApp } from './helpers.jsx';
 import { TODAY, addDays, weekStart } from '../lib/dates.js';

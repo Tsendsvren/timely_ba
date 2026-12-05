@@ -1,7 +1,7 @@
 import { renderHook, act, fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
-import { AppProvider, useApp } from '../store/AppContext.jsx';
+import { AppProvider, useApp } from './memoryStore.jsx';
 import { renderApp } from './helpers.jsx';
 import { TODAY, addDays } from '../lib/dates.js';
 

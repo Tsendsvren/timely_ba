@@ -1,0 +1,43 @@
+# docker compose up --build  →  http://localhost:8080  (API: http://localhost:4000/api/health)
+services:
+  mongo:
+    image: mongo:8.0
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    environment:
+      PORT: 4000
+      MONGODB_URI: mongodb://mongo:27017/timely
+      # Хоосон бол асах бүрд санамсаргүй түлхүүр (restart хийхэд дахин нэвтэрнэ)
+      JWT_SECRET: ${JWT_SECRET:-}
+      # Хоосон санд демо бүртгэл нэмнэ. Бодит орчинд false болго.
+      SEED_DEMO: ${SEED_DEMO:-true}
+    ports:
+      - "4000:4000"
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  mongo-data:
+  uploads:

@@ -5,6 +5,7 @@ import TimerRing from '../components/TimerRing.jsx';
 import CatCompanion from '../components/CatCompanion.jsx';
 import { timerReaction } from '../lib/companion/index.js';
 import { durationMin } from '../lib/dates.js';
+import { settle } from '../lib/settle.js';
 
 export default function FocusTimer() {
   const { mine, profile, data, actions } = useApp();
@@ -30,14 +31,14 @@ const [planned, setPlanned] = useState(() => String(block ? durationMin(block) :
   }, [running?.id]);
 
   const start = () => {
-    const res = actions.startFocus({ taskId, plannedMinutes: planned, blockId });
-    setError(res.error || '');
+    settle(actions.startFocus({ taskId, plannedMinutes: planned, blockId }), (res) => setError(res.error || ''));
   };
 
   const stop = () => {
-    const res = actions.stopFocus(running.id);
-    if (res.ok) navigate('/', { state: { earned: res.pointsEarned } });
-    else setError(res.error);
+    settle(actions.stopFocus(running.id), (res) => {
+      if (res.ok) navigate('/', { state: { earned: res.pointsEarned } });
+      else setError(res.error);
+    });
   };
 
   const total = (running ? running.plannedMinutes : Number(planned) || 25) * 60;

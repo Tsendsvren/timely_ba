@@ -1,22 +1,27 @@
 {
   "name": "timely-backend",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.6.0",
   "type": "module",
-  "description": "Timely — Express REST API (Лаб 4: санах ойн өгөгдөл; MongoDB нь Лаб 5)",
+  "description": "Timely — Express REST API + MongoDB (Mongoose), JWT auth",
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "start:grader": "node src/server.js",
     "test": "vitest",
-    "test:ci": "vitest run"
+    "test:ci": "vitest run",
+    "start:e2e": "node scripts/e2e-server.js",
+    "seed": "node scripts/seed.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
     "express": "^5.1.0",
-    "jsonwebtoken": "^9.0.2"
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^9.13.2",
+    "multer": "^2.5.0"
   },
   "devDependencies": {
+    "mongodb-memory-server": "^11.4.0",
     "supertest": "^7.1.4",
     "vitest": "^3.2.7"
   }

@@ -3,7 +3,7 @@ import { screen, within, fireEvent, render, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../App.jsx';
-import { AppProvider, useApp } from '../store/AppContext.jsx';
+import { AppProvider, useApp } from './memoryStore.jsx';
 import { validateLesson } from '../lib/validate.js';
 import { suggestSlots } from '../lib/scheduler.js';
 import { TODAY, addDays, weekday } from '../lib/dates.js';

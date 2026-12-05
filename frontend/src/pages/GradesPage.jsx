@@ -4,6 +4,7 @@ import { PageHeader, EmptyState, Field, Input, Progress } from '../components/ui
 import { calcGrade, neededExam } from '../lib/gradeCalc.js';
 import { validateBreakdown, validateCourse, GRADE_MAX } from '../lib/validate.js';
 import WhatIfSlider from '../components/WhatIfSlider.jsx';
+import { settle } from '../lib/settle.js';
 
 export default function GradesPage() {
   const { mine, actions } = useApp();
@@ -32,32 +33,33 @@ export default function GradesPage() {
     const errors = validateCourse(add);
     setAddErr(errors);
     if (Object.keys(errors).length) return;
-    const result = actions.addGrade(add);
-    if (result.error) {
-      setAddErr({ [result.field || 'courseName']: result.error });
-      return;
-    }
-    setSelected({
-      id: result.grade.id,
-      breakdown: { attendance: 0, lab: 0, quiz: 0 },
-      exam: 24,
+    settle(actions.addGrade(add), (result) => {
+      if (result.error) {
+        setAddErr({ [result.field || 'courseName']: result.error });
+        return;
+      }
+      setSelected({
+        id: result.grade.id,
+        breakdown: { attendance: 0, lab: 0, quiz: 0 },
+        exam: 24,
+      });
+      setAdd({ courseName: '', credits: '3' });
+      setErr({});
+      setMsg('');
     });
-    setAdd({ courseName: '', credits: '3' });
-    setErr({});
-    setMsg('');
   };
 
   const save = () => {
     const errors = validateBreakdown({ ...b, exam });
     setErr(errors);
     if (Object.keys(errors).length) return;
-    actions.updateGrade(g.id, {
+    const request = actions.updateGrade(g.id, {
       attendance: Number(b.attendance),
       lab: Number(b.lab),
       quiz: Number(b.quiz),
       exam: Number(exam),
     });
-    setMsg('Хадгалагдлаа');
+    settle(request, (r) => setMsg(r?.error ? r.error : 'Хадгалагдлаа'));
   };
 
   const valid = b && Object.keys(validateBreakdown({ ...b, exam })).length === 0;

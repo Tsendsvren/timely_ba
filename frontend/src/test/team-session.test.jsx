@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { screen, fireEvent, waitFor } from '@testing-library/react';
 import { renderApp } from './helpers.jsx';
-import { loadSessionUserId } from '../store/AppContext.jsx';
+import { loadSessionUserId } from './memoryStore.jsx';
 import { TEAM } from '../mocks/team.js';
 
 describe('Homepage: багийн мэдээлэл (Лаб 1)', () => {

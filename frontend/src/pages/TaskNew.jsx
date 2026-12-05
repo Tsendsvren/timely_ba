@@ -2,16 +2,18 @@ import { useNavigate } from 'react-router-dom';
 import { useApp } from '../store/AppContext.jsx';
 import { TODAY } from '../lib/dates.js';
 import TaskForm from '../components/TaskForm.jsx';
+import { settle } from '../lib/settle.js';
 
 export default function TaskNew() {
   const { actions } = useApp();
   const navigate = useNavigate();
 
   const onSubmit = (v) => {
-    const res = actions.addTask(v);
     // Шинэ даалгаврыг planner-т дамжуулж, өөрөө байрлуулах формд урьдчилан сонгоно
-    if (res.ok) navigate('/planner', { state: { newTaskId: res.task.id } });
-    return res;
+    return settle(actions.addTask(v), (res) => {
+      if (res.ok) navigate('/planner', { state: { newTaskId: res.task.id } });
+      return res;
+    });
   };
 
   return (

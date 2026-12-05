@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../App.jsx';
-import { AppProvider } from '../store/AppContext.jsx';
+import { AppProvider } from './memoryStore.jsx';
 
 export function renderApp(path = '/', userId = null) {
   return render(

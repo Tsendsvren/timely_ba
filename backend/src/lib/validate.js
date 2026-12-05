@@ -49,3 +49,33 @@ export function requireOneOf(body, field, allowed, { label = field } = {}) {
   }
   return body[field];
 }
+
+export const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** Заавал биш текст: байхгүй бол fallback, байвал string ба урт шалгана. */
+export function optionalString(body, field, { label = field, max = 500, fallback = '' } = {}) {
+  const raw = body[field];
+  if (raw === undefined || raw === null) return fallback;
+  if (typeof raw !== 'string') throw validationError(field, `${label} текст байх ёстой`);
+  const v = raw.trim();
+  if (v.length > max) throw validationError(field, `${label} ${max} тэмдэгтээс хэтрэхгүй`);
+  return v;
+}
+
+/** Давтагдах өдрүүд: 0–6, дор хаяж нэг, давхардахгүй. */
+export function requireDays(raw, field = 'days') {
+  if (!Array.isArray(raw) || raw.length === 0) throw validationError(field, 'Дор хаяж нэг өдөр сонгоно уу');
+  if (raw.some((d) => !Number.isInteger(d) || d < 0 || d > 6) || new Set(raw).size !== raw.length) {
+    throw validationError(field, 'Давтагдах өдрүүд буруу байна');
+  }
+  return [...raw].sort((a, b) => a - b);
+}
+
+/** { start, end } "HH:mm", end > start. */
+export function requireTimeRange(source, prefix = '') {
+  const start = typeof source.start === 'string' ? source.start : '';
+  const end = typeof source.end === 'string' ? source.end : '';
+  if (!TIME.test(start)) throw validationError(`${prefix}start`, 'Эхлэх цаг HH:mm форматтай байх ёстой');
+  if (!TIME.test(end) || end <= start) throw validationError(`${prefix}end`, 'Дуусах цаг эхлэх цагаас хойш байх ёстой');
+  return { start, end };
+}

@@ -1,5 +1,10 @@
-// Mock шатны "өнөөдөр". Backend шатанд бодит огноогоор солино.
-export const TODAY = '2026-10-22';
+const localToday = () => {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+};
+
+// Хэрэглэгчийн орон нутгийн "өнөөдөр". Тестэд тогтмол огноо.
+export const TODAY = import.meta.env?.MODE === 'test' ? '2026-10-22' : localToday();
 export const DAY_NAMES = ['Да', 'Мя', 'Лх', 'Пү', 'Ба', 'Бя', 'Ня'];
 
 export const addDays = (d, n) => {

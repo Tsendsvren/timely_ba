@@ -3,6 +3,7 @@ import { useApp } from '../store/AppContext.jsx';
 import { PageHeader, EmptyState, Field } from '../components/ui.jsx';
 import { currentGPA, requiredAverage } from '../lib/gpaCalc.js';
 import { validateSemester, validateTarget } from '../lib/validate.js';
+import { settle } from '../lib/settle.js';
 
 export default function GpaGoal() {
   const { mine, profile, actions } = useApp();
@@ -25,8 +26,8 @@ export default function GpaGoal() {
     const te = validateTarget(target);
     setErrs(e); setTErr(te);
     if (Object.keys(e).length || te) return;
-    actions.saveGpa(rows.map((r) => (r.gpa === '' ? null : { semester: r.semester, gpa: Number(r.gpa), credits: Number(r.credits) })), target);
-    setMsg('Хадгалагдлаа');
+    const request = actions.saveGpa(rows.map((r) => (r.gpa === '' ? null : { semester: r.semester, gpa: Number(r.gpa), credits: Number(r.credits) })), target);
+    settle(request, (res) => setMsg(res?.error ? res.error : 'Хадгалагдлаа'));
   };
 
   return (

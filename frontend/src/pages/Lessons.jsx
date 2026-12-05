@@ -5,6 +5,7 @@ import { PageHeader, EmptyState, Badge, Field, Input, Segmented } from '../compo
 import { validateLesson, LESSON_KINDS } from '../lib/validate.js';
 import { DAY_NAMES, durationMin, toMin } from '../lib/dates.js';
 import '../styles/m02.css';
+import { settle } from '../lib/settle.js';
 
 
 const BLANK = { title: '', kind: 'lecture', room: '', days: [], start: '08:00', end: '09:30' };
@@ -48,15 +49,16 @@ export default function Lessons() {
     setErr(errors);
     setMsg(null);
     if (Object.keys(errors).length) return;
-    const r = actions.saveLessonGroup(editIds, v);
-    if (r.error) {
-      setErr(r.errors || {});
-      setMsg({ text: r.error, ok: false });
-      return;
-    }
-    const warn = r.clashBlocks ? ` · Анхаар: ${r.clashBlocks} товлогдсон Study block энэ хичээлтэй давхцаж байна` : '';
-    setMsg({ text: (editIds ? 'Хичээл шинэчлэгдлээ' : 'Хичээл нэмэгдлээ') + warn, ok: !r.clashBlocks });
-    reset();
+    settle(actions.saveLessonGroup(editIds, v), (r) => {
+      if (r.error) {
+        setErr(r.errors || {});
+        setMsg({ text: r.error, ok: false });
+        return;
+      }
+      const warn = r.clashBlocks ? ` · Анхаар: ${r.clashBlocks} товлогдсон Study block энэ хичээлтэй давхцаж байна` : '';
+      setMsg({ text: (editIds ? 'Хичээл шинэчлэгдлээ' : 'Хичээл нэмэгдлээ') + warn, ok: !r.clashBlocks });
+      reset();
+    });
   };
 
   const edit = (g) => {
@@ -67,13 +69,14 @@ export default function Lessons() {
   };
 
   const remove = (g) => {
-    const r = actions.deleteLessons(g.items.map((l) => l.id));
-    if (r.error) {
-      setMsg({ text: r.error, ok: false });
-      return;
-    }
-    if (editIds && g.items.some((l) => editIds.includes(l.id))) reset();
-    setMsg({ text: `«${g.title}» хуваариас хасагдлаа`, ok: true });
+    settle(actions.deleteLessons(g.items.map((l) => l.id)), (r) => {
+      if (r.error) {
+        setMsg({ text: r.error, ok: false });
+        return;
+      }
+      if (editIds && g.items.some((l) => editIds.includes(l.id))) reset();
+      setMsg({ text: `«${g.title}» хуваариас хасагдлаа`, ok: true });
+    });
   };
 
   return (

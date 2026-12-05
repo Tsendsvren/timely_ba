@@ -12,6 +12,7 @@ import {
 } from '../components/ui.jsx';
 import { validateCommitment } from '../lib/validate.js';
 import { DAY_NAMES, durationMin } from '../lib/dates.js';
+import { settle } from '../lib/settle.js';
 
 const BLANK = {
   title: '',
@@ -70,24 +71,26 @@ export default function Commitments() {
       return;
     }
 
-    const result = editId
+    const request = editId
       ? actions.updateCommitment(editId, v)
       : actions.addCommitment(v);
 
-    if (result.error) {
-      setMsg(result.error);
-      return;
-    }
+    settle(request, (result) => {
+      if (result.error) {
+        setMsg(result.error);
+        return;
+      }
 
-    setMsg(
-      editId
-        ? 'Өөрчлөлт хадгалагдлаа'
-        : 'Ачаалал нэмэгдлээ'
-    );
+      setMsg(
+        editId
+          ? 'Өөрчлөлт хадгалагдлаа'
+          : 'Ачаалал нэмэгдлээ'
+      );
 
-    setV({ ...BLANK, days: [] });
-    setEditId(null);
-    setErr({});
+      setV({ ...BLANK, days: [] });
+      setEditId(null);
+      setErr({});
+    });
   };
 
   // Засах горимд шилжих
@@ -108,20 +111,20 @@ export default function Commitments() {
 
   // DELETE
   const remove = (id) => {
-    const result = actions.deleteCommitment(id);
+    settle(actions.deleteCommitment(id), (result) => {
+      if (result.error) {
+        setMsg(result.error);
+        return;
+      }
 
-    if (result.error) {
-      setMsg(result.error);
-      return;
-    }
+      if (editId === id) {
+        setEditId(null);
+        setV({ ...BLANK, days: [] });
+        setErr({});
+      }
 
-    if (editId === id) {
-      setEditId(null);
-      setV({ ...BLANK, days: [] });
-      setErr({});
-    }
-
-    setMsg('Ачаалал устгагдлаа');
+      setMsg('Ачаалал устгагдлаа');
+    });
   };
 
   // Засах горимыг цуцлах

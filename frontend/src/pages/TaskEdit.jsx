@@ -1,8 +1,11 @@
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useApp } from '../store/AppContext.jsx';
 import TaskForm from '../components/TaskForm.jsx';
 import { Progress } from '../components/ui.jsx';
 import { spentMinutes } from '../lib/progress.js';
+import { settle } from '../lib/settle.js';
+import MissedBlocksPanel from '../components/MissedBlocksPanel.jsx';
 
 export default function TaskEdit() {
   const { id } = useParams();
@@ -10,7 +13,11 @@ export default function TaskEdit() {
   const { data, mine, actions } = useApp();
 
   const task = mine.tasks.find((t) => t.id === id);
-  const existsForOther = data.tasks.some((t) => t.id === id);
+  const [status, setStatus] = useState(null);
+  useEffect(() => {
+    if (!task) actions.checkTask?.(id).then(setStatus);
+  }, [id, Boolean(task)]);
+  const existsForOther = status === 403 || data.tasks.some((t) => t.id === id);
 
   if (!task) {
     return (
@@ -26,22 +33,24 @@ export default function TaskEdit() {
   }
 
   const onSubmit = (v) => {
-    const res = actions.updateTask(id, v);
-    if (res.ok) navigate('/planner');
-    return res;
+    return settle(actions.updateTask(id, v), (res) => {
+      if (res.ok) navigate('/planner');
+      return res;
+    });
   };
 
   const onDelete = () => {
-    const res = actions.deleteTask(id);
-    if (res.ok) navigate('/planner');
+    settle(actions.deleteTask(id), (res) => {
+      if (res.ok) navigate('/planner');
+    });
   };
 
   const onComplete = () => {
-    const res = actions.completeTask(id);
-    if (res.ok) {
+    settle(actions.completeTask(id), (res) => {
+      if (!res.ok) return;
       const extra = res.cancelledBlocks ? ` · ${res.cancelledBlocks} товлогдсон Study block цуцлагдлаа` : '';
       navigate('/planner', { state: { msg: `Даалгавар дууссан · +${res.pointsEarned} оноо${extra}` } });
-    }
+    });
   };
 
   const spent = spentMinutes(task, mine.blocks);
@@ -87,7 +96,9 @@ export default function TaskEdit() {
           <button type="button" className="btn pri" onClick={onComplete} data-testid="complete-task">Даалгавар дуусгах</button>
         </div>
       )}
-      {/* M04: <MissedBlocksPanel taskId={id} /> энд орно */}
+      {actions.rescheduleBlock && (
+        <MissedBlocksPanel blocks={taskBlocks} onReschedule={actions.rescheduleBlock} onDelete={actions.deleteBlock} />
+      )}
     </section>
   );
 }

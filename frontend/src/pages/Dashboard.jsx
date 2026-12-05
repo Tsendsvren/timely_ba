@@ -11,6 +11,7 @@ import { currentFocusStreak, levelProgress, productiveFocusDates } from '../lib/
 import { remainingMinutes } from '../lib/progress.js';
 import { LESSON_KINDS } from '../lib/validate.js';
 import '../styles/m02.css';
+import { settle } from '../lib/settle.js';
 
 const FOCUS_GOAL_MIN = 180;
 const POINTS_GOAL = 150;
@@ -117,12 +118,14 @@ export default function Dashboard() {
     setNotice(null);
   };
   const completeAsked = () => {
-    const r = actions.completeTask(askTask.id);
-    setAskTaskId(null);
-    if (r.ok) {
-      const extra = r.cancelledBlocks ? ` · ${r.cancelledBlocks} товлогдсон block цуцлагдлаа` : '';
-      setNotice(`«${askTask.title}» дууссан · +${r.pointsEarned} оноо${extra}`);
-    }
+    const { title } = askTask;
+    settle(actions.completeTask(askTask.id), (r) => {
+      setAskTaskId(null);
+      if (r.ok) {
+        const extra = r.cancelledBlocks ? ` · ${r.cancelledBlocks} товлогдсон block цуцлагдлаа` : '';
+        setNotice(`«${title}» дууссан · +${r.pointsEarned} оноо${extra}`);
+      }
+    });
   };
   const studyDone = studyItems.filter((i) => i.block.status === 'done').length;
   const plannedH = round1(

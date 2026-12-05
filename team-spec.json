@@ -165,18 +165,6 @@
   "endpoints": [
     {
       "method": "GET",
-      "path": "/api/health",
-      "taskId": "L4-HEALTH",
-      "owner": "M01",
-      "lab": 4,
-      "labTaskId": "L4-HEALTH",
-      "expectedStatus": {
-        "success": 200,
-        "errors": {}
-      }
-    },
-    {
-      "method": "GET",
       "path": "/api/admin/shop/items",
       "taskId": "TML-ADMIN",
       "owner": "M05",
@@ -271,7 +259,7 @@
       "expectedStatus": {
         "success": 200,
         "errors": {
-          "401": "x-user-id header байхгүй"
+          "401": "Bearer токен байхгүй / буруу"
         }
       }
     },
@@ -285,7 +273,7 @@
       "expectedStatus": {
         "success": 201,
         "errors": {
-          "401": "x-user-id header байхгүй",
+          "401": "Bearer токен байхгүй / буруу",
           "422": "хоосон title / буруу type / буруу timeSlot"
         }
       }
@@ -349,7 +337,7 @@
       "expectedStatus": {
         "success": 200,
         "errors": {
-          "401": "x-user-id header байхгүй"
+          "401": "Bearer токен байхгүй / буруу"
         }
       }
     },
@@ -363,7 +351,7 @@
       "expectedStatus": {
         "success": 201,
         "errors": {
-          "401": "x-user-id header байхгүй",
+          "401": "Bearer токен байхгүй / буруу",
           "409": "давхардсан хичээл",
           "422": "хоосон courseName / дүн 0–100-аас гадуур"
         }
@@ -371,6 +359,13 @@
     },
     {
       "method": "DELETE",
+      "path": "/api/grades/:id",
+      "taskId": "TML-GRADES",
+      "owner": "M05",
+      "lab": 5
+    },
+    {
+      "method": "GET",
       "path": "/api/grades/:id",
       "taskId": "TML-GRADES",
       "owner": "M05",
@@ -388,6 +383,46 @@
       "path": "/api/grades/:id/what-if",
       "taskId": "TML-GRADES",
       "owner": "M05",
+      "lab": 5
+    },
+    {
+      "method": "GET",
+      "path": "/api/health",
+      "taskId": "L4-HEALTH",
+      "owner": "M01",
+      "lab": 4,
+      "labTaskId": "L4-HEALTH",
+      "expectedStatus": {
+        "success": 200,
+        "errors": {}
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/lessons",
+      "taskId": "TML-PLAN",
+      "owner": "M02",
+      "lab": 5
+    },
+    {
+      "method": "POST",
+      "path": "/api/lessons",
+      "taskId": "TML-PLAN",
+      "owner": "M02",
+      "lab": 5
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/lessons/:id",
+      "taskId": "TML-PLAN",
+      "owner": "M02",
+      "lab": 5
+    },
+    {
+      "method": "PUT",
+      "path": "/api/lessons/:id",
+      "taskId": "TML-PLAN",
+      "owner": "M02",
       "lab": 5
     },
     {
@@ -412,6 +447,13 @@
       "lab": 5
     },
     {
+      "method": "DELETE",
+      "path": "/api/semesters/:n",
+      "taskId": "TML-GPA",
+      "owner": "M05",
+      "lab": 5
+    },
+    {
       "method": "PUT",
       "path": "/api/semesters/:n",
       "taskId": "TML-GPA",
@@ -428,7 +470,7 @@
       "expectedStatus": {
         "success": 200,
         "errors": {
-          "401": "x-user-id header байхгүй"
+          "401": "Bearer токен байхгүй / буруу"
         }
       }
     },
@@ -438,6 +480,13 @@
       "taskId": "TML-SHOP",
       "owner": "M05",
       "lab": 6
+    },
+    {
+      "method": "GET",
+      "path": "/api/study-blocks",
+      "taskId": "TML-PLAN",
+      "owner": "M02",
+      "lab": 5
     },
     {
       "method": "POST",
@@ -484,7 +533,7 @@
       "expectedStatus": {
         "success": 200,
         "errors": {
-          "401": "x-user-id header байхгүй",
+          "401": "Bearer токен байхгүй / буруу",
           "422": "буруу query (status/page)"
         }
       }
@@ -499,7 +548,7 @@
       "expectedStatus": {
         "success": 201,
         "errors": {
-          "401": "x-user-id header байхгүй",
+          "401": "Bearer токен байхгүй / буруу",
           "422": "хоосон гарчиг / буруу deadline / буруу priority"
         }
       }
@@ -521,7 +570,7 @@
       "expectedStatus": {
         "success": 200,
         "errors": {
-          "401": "x-user-id header байхгүй",
+          "401": "Bearer токен байхгүй / буруу",
           "403": "бусдын task",
           "404": "байхгүй id"
         }
@@ -544,9 +593,9 @@
   ],
   "mock": {
     "files": [
-      "frontend/src/mocks/data.js",
-      "frontend/src/mocks/team.js"
+      "frontend/src/test/fixtures/data.js"
     ],
+    "note": "Зөвхөн component тестийн fixture. Ажиллах апп бүх өгөгдлөө REST API-аас авна.",
     "crudEntity": "Task",
     "auth": {
       "member": {
@@ -558,7 +607,49 @@
         "password": "Admin1234"
       }
     },
-    "session": "sessionStorage: timely.session.userId"
+    "session": "sessionStorage: timely.token (JWT)"
+  },
+  "authScenario": {
+    "mode": "bearer",
+    "signup": {
+      "method": "POST",
+      "path": "/api/auth/signup",
+      "success": 201
+    },
+    "login": {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "success": 200,
+      "tokenField": "token"
+    },
+    "header": "Authorization: Bearer <token>",
+    "anonymous": {
+      "method": "GET",
+      "path": "/api/tasks",
+      "expected": 401
+    },
+    "ownership": {
+      "method": "GET",
+      "path": "/api/tasks/:id",
+      "otherUser": 403,
+      "missing": 404
+    },
+    "adminOnly": {
+      "method": "GET",
+      "path": "/api/admin/shop/items",
+      "member": 403,
+      "admin": 200
+    },
+    "accounts": {
+      "member": {
+        "email": "bolormaa@must.edu.mn",
+        "password": "Secret123"
+      },
+      "admin": {
+        "email": "admin@must.edu.mn",
+        "password": "Admin1234"
+      }
+    }
   },
   "scenarios": [
     {
@@ -573,7 +664,8 @@
         "/planner дээр хайж харах (Read)",
         "/tasks/:id нээж гарчиг засах [Хадгалах]",
         "[Устгах] → [Тийм, устгах]",
-        "/planner дээр устсаныг баталгаажуулах"
+        "/planner дээр устсаныг баталгаажуулах",
+        "POST/PATCH/DELETE /api/tasks хүсэлт амжилттай гарна"
       ]
     },
     {
@@ -582,7 +674,8 @@
       "taskId": "TML-TASK",
       "steps": [
         "/tasks/new хоосон гарчиг: 'Гарчиг заавал оруулна уу' алдаа, шилжилтгүй",
-        "/authenticate буруу имэйл/богино нууц үг: бүртгэл амжилтгүй"
+        "/authenticate буруу имэйл/богино нууц үг: бүртгэл амжилтгүй",
+        "буруу утга POST /api/tasks руу илгээгдэхгүй"
       ]
     },
     {
@@ -593,7 +686,30 @@
         "guest /planner → /authenticate",
         "member /admin/shop → / руу буцна",
         "admin /admin/shop нээгдэж shop-form харагдана",
-        "reload хийхэд нэвтрэлт хадгалагдана"
+        "reload хийхэд нэвтрэлт хадгалагдана",
+        "API: токенгүй 401, member админ endpoint-д 403, admin 200"
+      ]
+    },
+    {
+      "tag": "integration",
+      "file": "frontend/e2e/integration.spec.js",
+      "role": "member, admin",
+      "taskId": "TML-AUTH",
+      "steps": [
+        "signup → даалгавар нэмэх → reload → дуусгаж оноо авах → дахин нэвтрэхэд хадгалагдсан",
+        "admin зурагтай бараа нэмэх → member худалдаж авах → үлдэгдэл хасагдах",
+        "API 500 үед алдааны төлөв харагдана"
+      ]
+    },
+    {
+      "tag": "integration",
+      "file": "frontend/e2e/modules.spec.js",
+      "role": "member",
+      "taskId": "TML-PLAN",
+      "steps": [
+        "гадуурх ачаалал, хичээлийн хуваарь: нэмэх → reload → устгах",
+        "дүн, GPA зорилго: хадгалах → reload",
+        "Focus Timer: start → reload → stop"
       ]
     }
   ],
@@ -604,7 +720,7 @@
     "start:grader": "npm run start:grader"
   },
   "constraints": {
-    "backendCalls": "Бие даалт 1 дээр /api/ руу хүсэлт илгээхгүй"
+    "backendCalls": "Бүх үндсэн feature бодит /api/ ашиглана (Лаб 5–6)"
   },
   "backend": {
     "dir": "backend",
@@ -614,14 +730,33 @@
       "start:grader": "npm run start:grader",
       "test:ci": "npm run test:ci"
     },
-    "lab4": {
-      "storage": "санах ойн массив/Map (MongoDB — Лаб 5)",
-      "identity": "Лаб 6 хүртэл x-user-id header (түр); JWT — Лаб 6",
-      "errorFormat": {
-        "message": "string",
-        "field": "string (validation алдаанд)"
-      },
-      "routeLoading": "backend/src/routes/*.js автоматаар холбогдоно (export const path, export default router)"
+    "database": {
+      "engine": "MongoDB (Mongoose)",
+      "uriEnv": "MONGODB_URI",
+      "default": "mongodb://127.0.0.1:27017/timely"
+    },
+    "env": [
+      "PORT",
+      "MONGODB_URI",
+      "JWT_SECRET",
+      "UPLOAD_DIR",
+      "SEED_DEMO",
+      "APP_TZ_OFFSET_MINUTES",
+      "MONGODB_URI_TEST"
+    ],
+    "errorFormat": {
+      "message": "string",
+      "field": "string (validation алдаанд)"
+    },
+    "routeLoading": "backend/src/routes/*.js автоматаар холбогдоно (export const path, export default router)",
+    "docker": {
+      "compose": "docker-compose.yml",
+      "dockerfiles": [
+        "backend/Dockerfile",
+        "frontend/Dockerfile"
+      ],
+      "command": "docker compose up --build",
+      "web": "http://localhost:8080"
     }
   }
 }

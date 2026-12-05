@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
-import { MEMBER, login, trackApi } from './helpers.js';
+import { MEMBER, daysFromNow, login, trackApi } from './helpers.js';
 
-// @crud — Task: Create → Read → Update → Delete (mock data, backend API-гүй)
+// @crud — Task: Create → Read → Update → Delete (бодит API + MongoDB)
 test('@crud Даалгавар нэмэх → харах → засах → устгах', async ({ page }) => {
   const api = trackApi(page);
   await login(page, MEMBER);
@@ -10,7 +10,7 @@ test('@crud Даалгавар нэмэх → харах → засах → ус
   await page.goto('/tasks/new');
   await expect(page.getByTestId('page-task-new')).toBeVisible();
   await page.getByLabel('Гарчиг').fill('Хустайн нуруу');
-  await page.getByLabel('Deadline').fill('2026-12-31');
+  await page.getByLabel('Deadline').fill(daysFromNow(20));
   await page.getByRole('button', { name: 'Нэмэх' }).click();
 
   // READ: жагсаалтад харагдана
@@ -38,5 +38,7 @@ test('@crud Даалгавар нэмэх → харах → засах → ус
   await page.getByTestId('task-search').fill('Хустайн цогцолбор');
   await expect(page.getByTestId('task-item')).toHaveCount(0);
 
-  expect(api).toEqual([]);
+  expect(api).toContain('POST /api/tasks 201');
+  expect(api.some((c) => /^PATCH \/api\/tasks\/\w+ 200$/.test(c))).toBe(true);
+  expect(api.some((c) => /^DELETE \/api\/tasks\/\w+ 204$/.test(c))).toBe(true);
 });

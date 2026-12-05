@@ -1,6 +1,6 @@
 import { renderHook, act } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
-import { AppProvider, useApp } from '../store/AppContext.jsx';
+import { AppProvider, useApp } from './memoryStore.jsx';
 import { TODAY } from '../lib/dates.js';
 
 const wrapper = ({ children }) => <AppProvider initialUserId="U01">{children}</AppProvider>;

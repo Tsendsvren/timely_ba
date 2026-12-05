@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { AppProvider, useApp } from '../store/AppContext.jsx';
+import { AppProvider, useApp } from './memoryStore.jsx';
 import GpaGoal from '../pages/GpaGoal.jsx';
-import { seed } from '../mocks/data.js';
+import { seed } from './fixtures/data.js';
 
 function SavedGpa() {
   const { mine, profile } = useApp();

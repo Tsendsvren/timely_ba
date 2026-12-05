@@ -1,7 +1,7 @@
 import { act, renderHook, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AppProvider, useApp } from '../store/AppContext.jsx';
+import { AppProvider, useApp } from './memoryStore.jsx';
 import { getCompanionState } from '../lib/companion/index.js';
 import { dateFromTimestamp } from '../lib/rewards.js';
 import { TODAY } from '../lib/dates.js';

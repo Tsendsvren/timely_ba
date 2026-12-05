@@ -1,7 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import request from 'supertest';
 import app from '../src/app.js';
-import { countTasks } from '../src/store/tasks.js';
+import { Task } from '../src/models/Task.js';
+import { ID, auth } from './helpers.js';
+
+const countTasks = () => Task.countDocuments();
 
 const future = (days) => new Date(Date.now() + days * 86400000);
 const day = (days) => future(days).toISOString().slice(0, 10);
@@ -17,7 +20,7 @@ const valid = () => ({
 
 const post = (body, user = 'U01') => {
   const r = request(app).post('/api/tasks');
-  if (user) r.set('x-user-id', user);
+  if (user) r.set(auth(user));
   return r.send(body);
 };
 
@@ -26,8 +29,8 @@ describe('L4-TASK-CREATE — POST /api/tasks', () => {
     const res = await post(valid());
     expect(res.status).toBe(201);
     expect(res.body.task).toMatchObject({
-      id: expect.stringMatching(/^T\d+$/),
-      userId: 'U01',
+      id: expect.stringMatching(/^[a-f\d]{24}$/),
+      userId: ID.U01,
       title: 'Өгөгдлийн сангийн лаб 3',
       kind: 'lab',
       priority: 'high',
@@ -35,12 +38,12 @@ describe('L4-TASK-CREATE — POST /api/tasks', () => {
       actualMinutes: 0,
       status: 'pending',
     });
-    expect(countTasks()).toBe(1);
+    expect(await countTasks()).toBe(1);
   });
 
   it('үүссэн task GET /api/tasks/:id-д харагдана', async () => {
     const created = await post(valid());
-    const res = await request(app).get(`/api/tasks/${created.body.task.id}`).set('x-user-id', 'U01');
+    const res = await request(app).get(`/api/tasks/${created.body.task.id}`).set(auth('U01'));
     expect(res.status).toBe(200);
     expect(res.body.task.title).toBe('Өгөгдлийн сангийн лаб 3');
   });
@@ -63,10 +66,10 @@ describe('L4-TASK-CREATE — POST /api/tasks', () => {
     expect(a.body.task.id).not.toBe(b.body.task.id);
   });
 
-  it('x-user-id header байхгүй үед 401, task нэмэгдэхгүй', async () => {
+  it('token байхгүй үед 401, task нэмэгдэхгүй', async () => {
     const res = await post(valid(), null);
     expect(res.status).toBe(401);
-    expect(countTasks()).toBe(0);
+    expect(await countTasks()).toBe(0);
   });
 
   describe('буруу оролт → 422 { message, field }, record нэмэгдэхгүй', () => {
@@ -98,20 +101,20 @@ describe('L4-TASK-CREATE — POST /api/tasks', () => {
       expect(res.body.field).toBe(field);
       expect(typeof res.body.message).toBe('string');
       if (message) expect(res.body.message).toBe(message);
-      expect(countTasks()).toBe(0);
+      expect(await countTasks()).toBe(0);
     });
   });
 
   it('body массив/хоосон үед 422 (500 биш)', async () => {
-    const res = await request(app).post('/api/tasks').set('x-user-id', 'U01').send([]);
+    const res = await request(app).post('/api/tasks').set(auth('U01')).send([]);
     expect(res.status).toBe(422);
-    expect(countTasks()).toBe(0);
+    expect(await countTasks()).toBe(0);
   });
 
   it('буруу JSON бие 400', async () => {
     const res = await request(app)
       .post('/api/tasks')
-      .set('x-user-id', 'U01')
+      .set(auth('U01'))
       .set('Content-Type', 'application/json')
       .send('{"title":');
     expect(res.status).toBe(400);

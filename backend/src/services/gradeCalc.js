@@ -26,12 +26,27 @@ export function calculateGrade(gradeBreakdown) {
   };
 }
 
+const breakdownOf = ({ gradeBreakdown: b }) => ({
+  attendance: b.attendance, lab: b.lab, quiz: b.quiz, exam: b.exam ?? null,
+});
+
+/** Үсгэн дүн бүрт шалгалтаас хэдэн оноо хэрэгтэй вэ. */
+export function neededExam(gradeBreakdown) {
+  const base = gradeBreakdown.attendance + gradeBreakdown.lab + gradeBreakdown.quiz;
+  return SCALE.filter((s) => s.letter !== 'F').map((s) => {
+    const exam = Math.max(0, s.min - base);
+    return { letter: s.letter, gradePoint: s.gradePoint, exam, possible: exam <= 30 };
+  });
+}
+
 export function serializeGrade(grade) {
   return {
     id: grade.id,
     courseName: grade.courseName,
     credits: grade.credits,
-    gradeBreakdown: { ...grade.gradeBreakdown },
-    ...calculateGrade(grade.gradeBreakdown),
+    gradeBreakdown: breakdownOf(grade),
+    ...(grade.targetGPA === undefined || grade.targetGPA === null ? {} : { targetGPA: grade.targetGPA }),
+    ...(grade.examEnteredAt ? { examEnteredAt: grade.examEnteredAt } : {}),
+    ...calculateGrade(breakdownOf(grade)),
   };
 }

@@ -3,6 +3,7 @@ import { useApp } from '../store/AppContext.jsx';
 import { PageHeader, EmptyState, Field, Input, Segmented, Badge } from '../components/ui.jsx';
 import Avatar from '../components/Avatar.jsx';
 import { validateShopItem } from '../lib/validate.js';
+import { settle } from '../lib/settle.js';
 
 const TYPES = { clothes: ['Хувцас', 'amb'], color: ['Өнгө', 'pri'], accessory: ['Хэрэгсэл', 'blu'] };
 const BLANK = { name: '', type: 'clothes', pricePoints: '', color: '#6f93ea' };
@@ -25,18 +26,26 @@ export default function AdminShop() {
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const cur = Math.min(page, pages);
   const shown = filtered.slice((cur - 1) * PAGE_SIZE, cur * PAGE_SIZE);
-  const activeUsers = data.users.filter((u) => u.role === 'member').length;
+  const activeUsers = data.activeUsers ?? data.users.filter((u) => u.role === 'member').length;
 
+  const upload = (file) => {
+    if (!file) return;
+    settle(actions.uploadImage(file), (r) => {
+      setErr(r.error ? { image: r.error } : {});
+      if (r.ok) setV((p) => ({ ...p, imageUrl: r.url }));
+    });
+  };
   const submit = (e) => {
     e.preventDefault();
     const er = validateShopItem(v);
     setErr(er); setMsg('');
     if (Object.keys(er).length) return;
     const payload = { ...v, look: lookOf(v) };
-    const r = editId ? actions.updateShopItem(editId, payload) : actions.addShopItem(payload);
-    if (r.error) { setErr({ [r.field || 'name']: r.error }); return; }
-    setMsg(editId ? 'Өөрчлөлт хадгалагдлаа' : 'Дэлгүүрт нэмэгдлээ');
-    setV(BLANK); setEditId(null);
+    settle(editId ? actions.updateShopItem(editId, payload) : actions.addShopItem(payload), (r) => {
+      if (r.error) { setErr({ [r.field || 'name']: r.error }); return; }
+      setMsg(editId ? 'Өөрчлөлт хадгалагдлаа' : 'Дэлгүүрт нэмэгдлээ');
+      setV(BLANK); setEditId(null);
+    });
   };
   const edit = (i) => { setEditId(i.id); setV({ name: i.name, type: i.type, pricePoints: String(i.pricePoints), color: i.look.color || i.look.hat || '#6f93ea' }); setErr({}); setMsg(''); };
 
@@ -86,6 +95,12 @@ export default function AdminShop() {
           </Field>
           <Field label="Үнэ (оноо)" name="pricePoints" error={err.pricePoints}><Input name="pricePoints" type="number" value={v.pricePoints} onChange={(e) => setV({ ...v, pricePoints: e.target.value })} error={err.pricePoints} /></Field>
           <Field label="Өнгө" name="color"><input id="color" type="color" value={v.color} onChange={(e) => setV({ ...v, color: e.target.value })} /></Field>
+          {actions.uploadImage && (
+            <Field label="Зураг (jpg/png, 2MB хүртэл)" name="image" error={err.image}>
+              <input id="image" type="file" accept="image/png,image/jpeg" data-testid="image-input" onChange={(e) => upload(e.target.files[0])} />
+              {v.imageUrl && <img src={v.imageUrl} alt="Хуулсан зураг" width="64" />}
+            </Field>
+          )}
           <div className="stage small"><Avatar items={[{ look: lookOf(v) }]} size={90} /></div>
           <div className="form-actions">
             {editId && <button type="button" className="btn ghost" onClick={() => { setEditId(null); setV(BLANK); setErr({}); }}>Болих</button>}

@@ -2,9 +2,9 @@
 import React from 'react';
 import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { AppProvider } from '../store/AppContext.jsx';
+import { AppProvider } from './memoryStore.jsx';
 import Commitments from '../pages/Commitments.jsx';
-import { seed } from '../mocks/data.js';
+import { seed } from './fixtures/data.js';
 
 function setup() {
   const userId = seed.users[0].id;

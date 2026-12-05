@@ -10,6 +10,7 @@ import { suggestSlots, blockDuration, findSlotOnDate, DAY_START } from '../lib/s
 import { spentMinutes, remainingMinutes } from '../lib/progress.js';
 import { LESSON_KINDS } from '../lib/validate.js';
 import '../styles/m02.css';
+import { settle } from '../lib/settle.js';
 
 const PAGE_SIZE = 5;
 const MAX_SUGGESTIONS = 3;
@@ -113,17 +114,18 @@ export default function Planner() {
       setManualErr('Даалгавраа сонгоно уу');
       return;
     }
-    const r = actions.addBlock({ taskId: manual.taskId, date: manual.date, start: manual.start, end: manual.end });
-    if (r.error) {
-      setManualErr(r.error);
-      return;
-    }
-    // Амжилттай нэмсний дараа формыг хааж, дараагийн удаад өөр даалгавар сонгоно
-    setShowForm(false);
-    setManualErr(null);
-    setManual((m) => ({ ...m, taskId: '' }));
-    const [, mo, da] = manual.date.split('-').map(Number);
-    setMsg({ text: `Study block нэмэгдлээ: ${mo}/${da} ${DAY_NAMES[weekday(manual.date)]} ${manual.start}–${manual.end}`, ok: true });
+    settle(actions.addBlock({ taskId: manual.taskId, date: manual.date, start: manual.start, end: manual.end }), (r) => {
+      if (r.error) {
+        setManualErr(r.error);
+        return;
+      }
+      // Амжилттай нэмсний дараа формыг хааж, дараагийн удаад өөр даалгавар сонгоно
+      setShowForm(false);
+      setManualErr(null);
+      setManual((m) => ({ ...m, taskId: '' }));
+      const [, mo, da] = manual.date.split('-').map(Number);
+      setMsg({ text: `Study block нэмэгдлээ: ${mo}/${da} ${DAY_NAMES[weekday(manual.date)]} ${manual.start}–${manual.end}`, ok: true });
+    });
   };
 
   // Мэдэгдлийг хэдэн секундын дараа нуух
@@ -189,20 +191,26 @@ export default function Planner() {
   const shown = filtered.slice((cur - 1) * PAGE_SIZE, cur * PAGE_SIZE);
 
   const add = (s) => {
-    const r = actions.addBlock({ taskId: s.taskId, date: s.date, start: s.start, end: s.end });
-    setMsg(r.error ? { text: r.error, ok: false } : { text: 'Study block нэмэгдлээ', ok: true });
+    settle(actions.addBlock({ taskId: s.taskId, date: s.date, start: s.start, end: s.end }), (r) => {
+      setMsg(r.error ? { text: r.error, ok: false } : { text: 'Study block нэмэгдлээ', ok: true });
+    });
   };
   // [Дахин төлөвлөх] — сул цагийг дахин тооцно (TML-PLAN).
   // Хоцорсон блок шилжүүлэх нь M04-ийн reschedule логик: AppContext-д replan нэмэгдсэн бол түүнийг дуудна.
   const replan = () => {
-    const r = actions.replan?.();
-    if (r?.moved) {
-      setMsg({ text: `${r.moved} блок шилжлээ`, ok: true });
-      return;
-    }
-    setMsg({
-      text: suggestions.length ? `Сул цагийг дахин тооцлоо: ${suggestions.length} санал` : 'Сул цагийг дахин тооцлоо: шинэ санал алга',
-      ok: true,
+    settle(actions.replan?.(), (r) => {
+      if (r?.error) {
+        setMsg({ text: r.error, ok: false });
+        return;
+      }
+      if (r?.moved) {
+        setMsg({ text: `${r.moved} блок шилжлээ`, ok: true });
+        return;
+      }
+      setMsg({
+        text: suggestions.length ? `Сул цагийг дахин тооцлоо: ${suggestions.length} санал` : 'Сул цагийг дахин тооцлоо: шинэ санал алга',
+        ok: true,
+      });
     });
   };
 

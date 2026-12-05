@@ -3,7 +3,7 @@ import { screen, render, act, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../App.jsx';
-import { AppProvider, useApp } from '../store/AppContext.jsx';
+import { AppProvider, useApp } from './memoryStore.jsx';
 import { spentMinutes } from '../lib/progress.js';
 
 function Probe({ onReady }) {
